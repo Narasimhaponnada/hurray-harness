@@ -85,6 +85,28 @@ choice=$(hh ask "Pick the database" --option Postgres --option SQLite --recommen
 
 The command prints the option picked and exits 0, so a script can branch on it. Exit codes are 3 on timeout (or use `--default`) and 1 when no hub is running.
 
+## Questions from Claude Code agents on the Decisions tab
+
+When an agent in Claude Code asks you a question (the `AskUserQuestion` tool), `hh hook ask` puts it on the dashboard's **Decisions** tab as a decision, with the option the agent marked "(Recommended)" shown as the recommendation and offered first as **Accept**. Pick an option there (or on Teams, your phone, or with `hh answer`) and the agent carries on with that choice; the terminal dialog is skipped.
+
+Add the hook to `~/.claude/settings.json` (or a project's `.claude/settings.json`):
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "AskUserQuestion", "hooks": [{ "type": "command", "command": "hh hook ask", "timeout": 330 }] }
+    ]
+  }
+}
+```
+
+- The hook waits up to `HH_ASK_WAIT` seconds (default 300). With no answer by then, it takes the question off the dashboard and the terminal asks as usual. Keep the hook's `timeout` above `HH_ASK_WAIT`.
+- With no hub running it exits at once, so the hook is safe to leave on everywhere. `HH_ASK_WAIT=0` turns it off.
+- While it waits the terminal shows the hook running, not the question: answer on the dashboard, or press Esc to interrupt, which also withdraws the question.
+- A question with several parts is answered once every part has a choice. Multi-select questions take one option from the dashboard; answer in the terminal to pick several.
+- Only the question, its header and the options' labels and descriptions reach the hub. Nothing else from the session is stored.
+
 ## Decisions from the tracker
 
 The hub raises "needs your decision" items on its own from:

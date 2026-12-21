@@ -68,6 +68,10 @@ Usage
       Teams alerts: hh start --teams-webhook URL [--public-url https://...] [--tunnel]. See docs/TEAMS.md.
   hh hook <claude-code|cursor> [--port ${DEFAULT_PORT}]
       Forward a tool hook's JSON from stdin to the hub. Never blocks the agent and always exits 0.
+  hh hook ask [--port ${DEFAULT_PORT}]
+      Claude Code PreToolUse hook on AskUserQuestion: puts the agent's question on the Decisions tab,
+      with its recommended option, and answers Claude with the choice made there. Waits HH_ASK_WAIT
+      seconds (default 300, 0 = off); with no answer or no hub, the terminal asks as usual.
 
 Docs: docs/EVENTS.md (the event contract), docs/INTEGRATIONS.md (Claude Code, Cursor, any harness).
 `
@@ -329,6 +333,13 @@ async function main(argv: string[]): Promise<number> {
       process.stderr.write(`hh teams: no hub on port ${port} (${(e as Error).message})\n`)
       return 1
     }
+  }
+
+  if (cmd === 'hook' && argv[1] === 'ask') {
+    // Blocks on purpose, up to HH_ASK_WAIT seconds, so the person can answer from the dashboard.
+    const { runAskHook } = await import('./askhook.js')
+    await runAskHook(await readStdin(1000), port, (s) => process.stdout.write(s))
+    return 0
   }
 
   if (cmd === 'hook') {
