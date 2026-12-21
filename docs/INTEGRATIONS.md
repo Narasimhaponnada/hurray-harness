@@ -40,6 +40,10 @@ Only the action's name, the file path or the command line are kept. Prompts, fil
 
 How tickets are found: a lane's worktree branch is named with its ticket number (`feat/42-pagination`, `fix/71-limit`, `42-thing`), so any event whose `cwd` or file sits in that worktree belongs to ticket #42.
 
+### The Team tab: who works on what
+
+The Team tab groups work by team member, read from the tag at the end of each worktree's folder name: `feat-42-login-dev1` belongs to `dev1`, `docs-7-notes-qa` to `qa`, `fix-9-lock-lead` to `lead`, and a trailing letter marks a helper agent that member started (`dev1a`, `dev1b`). Each member shows as **working** (agent activity in the last 10 minutes), **waiting on you** (an open decision on one of their tickets, a blocked step, or a "waiting for you" notification) or **idle**, with their tickets, helpers and PRs. Work older than 6 hours and worktrees whose PR merged drop off. Work without a tagged worktree is grouped by the agent role a harness reports, or under Other work.
+
 ## Level 3: harness events
 
 ### Wrap a step with `hh step`

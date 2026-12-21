@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Snapshot } from '../src/shared/types.js'
-import { Activity } from './views/Activity.js'
-import { Agents } from './views/Agents.js'
+import { Team } from './views/Team.js'
+import { buildTeam } from '../src/shared/team.js'
 import { DecisionStrip, Decisions } from './views/Decisions.js'
 import { GitHubView } from './views/GitHubView.js'
 import { LaneGrid } from './views/LaneGrid.js'
@@ -44,8 +44,8 @@ function useTick(ms: number) {
   }, [ms])
 }
 
-type Tab = 'decisions' | 'lanes' | 'tracker' | 'worktrees' | 'agents' | 'phases'
-const TAB_LABEL: Record<Tab, string> = { decisions: 'Decisions', lanes: 'Lanes', worktrees: 'Worktrees', tracker: 'Tracker', agents: 'Agents and activity', phases: 'Phases' }
+type Tab = 'decisions' | 'lanes' | 'tracker' | 'worktrees' | 'team' | 'phases'
+const TAB_LABEL: Record<Tab, string> = { decisions: 'Decisions', lanes: 'Lanes', worktrees: 'Worktrees', tracker: 'Tracker', team: 'Team', phases: 'Phases' }
 
 // The open tab lives in the URL hash, so a reload or a shared link opens the same tab.
 function useTab(fallback: Tab): [Tab, (t: Tab) => void] {
@@ -82,13 +82,13 @@ export function App() {
   const run = snap.live.runs.find((r) => r.status === 'running') ?? snap.live.runs[0]
   const tracker = snap.trackers[0]
   const showPhases = snap.live.phases.some((p) => p.status !== 'waiting')
-  const busy = snap.live.agents.filter((a) => a.status === 'busy').length
+  const team = buildTeam(snap)
   const tabs: { id: Tab; count?: number; alert?: boolean }[] = [
     { id: 'decisions', count: decisions.length, alert: answerHere > 0 },
     { id: 'lanes', count: snap.live.rows.filter((r) => !r.finished).length },
     { id: 'worktrees', count: snap.git.reduce((n, g) => n + g.worktrees.length, 0) },
     { id: 'tracker', count: tracker ? tracker.items.filter((i) => i.state === 'open' && i.type !== 'Epic').length : undefined },
-    { id: 'agents', count: busy },
+    { id: 'team', count: team.counts.working + team.counts.waiting, alert: team.counts.waiting > 0 },
     ...(showPhases ? [{ id: 'phases' as Tab }] : []),
   ]
   const keyNav = (e: React.KeyboardEvent, i: number) => {
@@ -142,18 +142,7 @@ export function App() {
           </section>
         )}
 
-        {tab === 'agents' && (
-          <div className="grid2">
-            <section className="section">
-              <header><h2>Agents</h2><span className="hint">by role</span></header>
-              <Agents agents={snap.live.agents} />
-            </section>
-            <section className="section">
-              <header><h2>Activity</h2><span className="hint">from Claude Code and Cursor hooks</span></header>
-              <Activity items={snap.live.activity} tall />
-            </section>
-          </div>
-        )}
+        {tab === 'team' && <Team snap={snap} />}
 
         {tab === 'phases' && (
           <section className="section">
