@@ -234,6 +234,7 @@ export interface TrackerSnapshot {
   provider: 'github' | 'gitlab' | 'jira'
   repo: string
   milestone?: { title: string; dueOn?: string; url?: string; open: number; closed: number }
+  assignee?: string // set when only one person's issues are shown; milestone counts are then theirs
   board: Record<string, number>
   items: WorkItem[]
   epics: Epic[]

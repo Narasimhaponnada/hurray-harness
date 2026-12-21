@@ -173,7 +173,7 @@ Either way, the first answer wins: from your phone, the dashboard, or `hh answer
 
 | Command | What it does |
 |---|---|
-| `hh start` | Starts the local hub and the browser dashboard. Options: `--repo PATH` (repeatable), `--github owner/name`, `--milestone 0.2`, `--base origin/main`, `--approval main`, `--refresh 60`, `--fetch`, `--port 7311`, `--demo` |
+| `hh start` | Starts the local hub and the browser dashboard. Options: `--repo PATH` (repeatable), `--github owner/name`, `--milestone 0.2`, `--assignee @me` (only issues assigned to you, or a GitHub login), `--base origin/main`, `--approval main`, `--refresh 60`, `--fetch`, `--port 7311`, `--demo` |
 | `hh check` | Checks that git, `gh` and the tracker can be read, and prints what the dashboard will show |
 | `hh watch` | The live terminal view. `--rotate 90` sets the turn in seconds (`0` = off), `--view now\|flow\|all`, `--once` prints once. Keys: `n` Now, `f` Flow, `b` both, `r` rotate, `↑↓` scroll, `q` quit |
 | `hh status` | One line for any status bar: stage, busy lanes, what needs you, progress |
@@ -191,7 +191,7 @@ Settings can go in `hh.config.json` in the folder you start from (see [`hh.confi
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `repos` | the current folder | Local clones to watch, each with `github`, `base` and `milestone` |
+| `repos` | the current folder | Local clones to watch, each with `github`, `base`, `milestone` and `assignee` (`@me` or a login: only those issues and their epics, and milestone progress counts only them) |
 | `rotateSeconds` | `120` | How often Now and Flow take turns (also `--rotate`, `HH_ROTATE`) |
 | `approvalBranches` | none | A green PR into one of these, for example `main`, waits for your merge |
 | `labels` | `needs-human`, `blocked` and others | Which issue labels mean decision, blocked, QA, in progress and ready |

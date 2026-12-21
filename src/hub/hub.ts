@@ -35,7 +35,7 @@ export class Hub {
       if (gh) {
         r.github = gh
         this.repoOfPath.set(r.path, gh)
-        this.trackers.push(new GitHubAdapter(gh, r.milestone, this.cfg.labels))
+        this.trackers.push(new GitHubAdapter(gh, r.milestone, this.cfg.labels, r.assignee))
       }
     }
   }

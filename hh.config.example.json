@@ -19,6 +19,6 @@
     "ready": ["ready", "status:ready"]
   },
   "repos": [
-    { "path": "~/code/my-product", "github": "me/my-product", "base": "origin/main", "milestone": "0.2" }
+    { "path": "~/code/my-product", "github": "me/my-product", "base": "origin/main", "milestone": "0.2", "assignee": "@me" }
   ]
 }

@@ -35,12 +35,12 @@ function statusLine(s: Snapshot): string {
 const HELP = `hurray-harness · Track every build. Lose fewer hairs.
 
 Usage
-  hh start [--repo PATH]... [--github owner/name]... [--milestone 0.2] [--base origin/develop]
+  hh start [--repo PATH]... [--github owner/name]... [--milestone 0.2] [--assignee @me] [--base origin/develop]
            [--port ${DEFAULT_PORT}] [--refresh 60] [--fetch] [--config hh.config.json] [--demo]
       Start the local hub and dashboard. With no --repo, the current folder is used when it is a git repo.
   hh emit '<json>' [--port ${DEFAULT_PORT}]
       Send one event (or a JSON array) to a running hub. Reads stdin when no JSON is given.
-  hh check [--repo PATH] [--github owner/name] [--milestone 0.2]
+  hh check [--repo PATH] [--github owner/name] [--milestone 0.2] [--assignee @me]
       Check that git, gh and the tracker can be read, and print what the dashboard would show.
   hh step --ticket N --step NAME [--lane L1] [--agent developer] [--skill S] [--run ID] -- <command> [args]
       Run a command as one lane step: reports it started, then done or failed from its exit code.
@@ -356,9 +356,9 @@ async function main(argv: string[]): Promise<number> {
       for (const w of g.worktrees) process.stdout.write(`    ${w.branch}${w.ticket ? ' (#' + w.ticket + ')' : ''} · ${w.ahead} ahead · ${w.behind} behind\n`)
       const gh = r.github ?? (await gitRemoteRepo(r.path))
       if (!gh) { process.stdout.write('  no GitHub remote found; pass --github owner/name\n'); continue }
-      const s = await new GitHubAdapter(gh, r.milestone, cfg.labels).snapshot()
+      const s = await new GitHubAdapter(gh, r.milestone, cfg.labels, r.assignee).snapshot()
       if (s.error) { bad++; process.stdout.write(`✗ ${gh}: ${s.error}\n`); continue }
-      process.stdout.write(`✓ ${gh}: milestone ${s.milestone?.title ?? '(none open)'} · ${s.items.length} issues · ${s.epics.length} epics · ${s.changes.length} PRs\n`)
+      process.stdout.write(`✓ ${gh}: milestone ${s.milestone?.title ?? '(none open)'}${s.assignee ? ' · assigned to ' + s.assignee : ''} · ${s.items.length} issues · ${s.epics.length} epics · ${s.changes.length} PRs\n`)
       process.stdout.write('    board: ' + (Object.entries(s.board).map(([k, v]) => k + ' ' + v).join(', ') || 'empty') + '\n')
     }
     return bad ? 1 : 0

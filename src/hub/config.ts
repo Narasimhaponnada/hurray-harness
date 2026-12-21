@@ -8,6 +8,7 @@ export interface RepoConfig {
   github?: string // owner/name; detected from the origin remote when left out
   base: string // what lanes merge into, such as origin/main or origin/develop; HEAD means the main checkout's branch
   milestone?: string // a milestone title or number; default the earliest open one with open work
+  assignee?: string // only issues assigned to this GitHub login (@me = whoever gh is signed in as); their epics stay
 }
 
 // Which tracker labels mean what. Matched case-insensitively. Board columns win when the tracker has them.
@@ -75,7 +76,7 @@ export function loadConfig(argv: string[]): Config {
   if (file) {
     const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<Config> & { repos?: Partial<RepoConfig>[]; labels?: Partial<LabelRules>; teams?: Partial<TeamsConfig> }
     Object.assign(cfg, { ...raw, repos: [], labels: { ...cfg.labels, ...raw.labels }, teams: { ...cfg.teams, ...raw.teams } })
-    cfg.repos = (raw.repos ?? []).map((r) => ({ path: resolve(home(r.path ?? '.')), github: r.github, base: r.base ?? 'HEAD', milestone: r.milestone }))
+    cfg.repos = (raw.repos ?? []).map((r) => ({ path: resolve(home(r.path ?? '.')), github: r.github, base: r.base ?? 'HEAD', milestone: r.milestone, assignee: r.assignee }))
   }
   const port = flag('port')
   if (port) cfg.port = Number(port)
@@ -98,11 +99,13 @@ export function loadConfig(argv: string[]): Config {
   const githubs = all('github')
   const base = flag('base')
   const milestone = flag('milestone')
+  const assignee = flag('assignee')
+  if (assignee) for (const r of cfg.repos) r.assignee = assignee
   for (const [i, p] of repos.entries()) {
-    cfg.repos.push({ path: resolve(home(p)), github: githubs[i], base: base ?? 'HEAD', milestone })
+    cfg.repos.push({ path: resolve(home(p)), github: githubs[i], base: base ?? 'HEAD', milestone, assignee })
   }
   if (!cfg.repos.length && !cfg.demo && existsSync('.git')) {
-    cfg.repos.push({ path: resolve('.'), github: githubs[0], base: base ?? 'HEAD', milestone })
+    cfg.repos.push({ path: resolve('.'), github: githubs[0], base: base ?? 'HEAD', milestone, assignee })
   }
   return cfg
 }

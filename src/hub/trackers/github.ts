@@ -135,13 +135,25 @@ export function toChange(n: Json): ChangeRequest {
   }
 }
 
+// One person's view: the issues assigned to them, plus the epics those issues sit under (and epics
+// assigned to them), so the epic grouping still works. Logins compare case-insensitively.
+export function filterByAssignee(items: WorkItem[], login: string): WorkItem[] {
+  const me = login.toLowerCase()
+  const mine = (i: WorkItem) => (i.assignees ?? []).some((a) => a.toLowerCase() === me)
+  const kept = items.filter((i) => i.type !== 'Epic' && mine(i))
+  const epicNums = new Set(kept.map((i) => i.epic).filter((n): n is number => n != null))
+  return items.filter((i) => (i.type === 'Epic' ? mine(i) || epicNums.has(i.number) : mine(i)))
+}
+
 export class GitHubAdapter implements TrackerAdapter {
   readonly provider = 'github' as const
   private owner: string
   private name: string
   private lite = false
 
-  constructor(readonly repo: string, private milestoneWanted?: string, private rules: LabelRules = DEFAULT_LABELS) {
+  private login?: string
+
+  constructor(readonly repo: string, private milestoneWanted?: string, private rules: LabelRules = DEFAULT_LABELS, private assignee?: string) {
     const [o, n] = repo.split('/')
     if (!o || !n) throw new Error('GitHub repo must be owner/name, got ' + repo)
     this.owner = o
@@ -153,7 +165,8 @@ export class GitHubAdapter implements TrackerAdapter {
     const base: TrackerSnapshot = { provider: 'github', repo: this.repo, board: {}, items: [], epics: [], changes: [], fetchedAt }
     try {
       const ms = await this.pickMilestone()
-      const [items, changes] = await Promise.all([ms ? this.issues(String(ms.number)) : Promise.resolve([] as WorkItem[]), this.pulls()])
+      const [all, changes, login] = await Promise.all([ms ? this.issues(String(ms.number)) : Promise.resolve([] as WorkItem[]), this.pulls(), this.assigneeLogin()])
+      const items = login ? filterByAssignee(all, login) : all
       const parents = new Map<number, { title: string; url: string }>()
       const missing = [...new Set(items.map((i) => i.epic).filter((n): n is number => n != null && !items.some((x) => x.number === n)))]
       for (const n of missing.slice(0, 30)) {
@@ -166,11 +179,31 @@ export class GitHubAdapter implements TrackerAdapter {
       for (const i of items) if (i.type !== 'Epic') board[i.status] = (board[i.status] ?? 0) + 1
       return {
         ...base, items, changes, board, epics: epicsFrom(items, parents),
-        milestone: ms ? { title: ms.title, dueOn: ms.dueOn ?? undefined, url: ms.url, open: ms.open.totalCount, closed: ms.closed.totalCount } : undefined,
+        milestone: ms ? { title: ms.title, dueOn: ms.dueOn ?? undefined, url: ms.url, ...this.counts(ms, items, !!login) } : undefined,
+        ...(login ? { assignee: login } : {}),
       }
     } catch (e) {
       return { ...base, error: (e as Error).message }
     }
+  }
+
+  // Milestone progress: the whole milestone, or only the person's own issues when filtered.
+  private counts(ms: Json, items: WorkItem[], filtered: boolean): { open: number; closed: number } {
+    if (!filtered) return { open: ms.open.totalCount, closed: ms.closed.totalCount }
+    const work = items.filter((i) => i.type !== 'Epic')
+    return { open: work.filter((i) => i.state === 'open').length, closed: work.filter((i) => i.state === 'closed').length }
+  }
+
+  // @me resolves once to the login gh is signed in as.
+  private async assigneeLogin(): Promise<string | undefined> {
+    if (!this.assignee) return undefined
+    if (this.assignee !== '@me') return this.assignee.replace(/^@/, '')
+    if (!this.login) {
+      const r = await run('gh', ['api', 'user', '--jq', '.login'], { timeoutMs: 15_000 })
+      if (r.code || !r.stdout.trim()) throw new Error('could not resolve --assignee @me: ' + (r.stderr || 'gh api user failed').trim())
+      this.login = r.stdout.trim()
+    }
+    return this.login
   }
 
   private async pickMilestone(): Promise<Json | undefined> {
