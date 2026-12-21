@@ -39,7 +39,7 @@ export function toEvent(raw: unknown, fallbackSource = 'manual'): HHEvent | stri
   const decision = d && str(d.id) && str(d.title)
     ? {
         id: str(d.id, 200)!, title: str(d.title, 300)!, why: str(d.why, 500), recommendation: str(d.recommendation, 500), url: str(d.url, 500),
-        options: options?.length ? options : undefined, choice: str(d.choice, 80),
+        options: options?.length ? options : undefined, choice: str(d.choice, 80), answerIn: str(d.answerIn, 120),
       }
     : undefined
   if (kind === 'decision.open' && !decision) return 'decision.open needs decision.id and decision.title'

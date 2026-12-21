@@ -17,4 +17,4 @@ export function recommendedOption(d: Pick<Decision, 'options' | 'recommendation'
 }
 
 // Can a person answer this here (dashboard, terminal, phone), or only on the tracker?
-export const answerable = (d: Decision) => !d.tracker && !d.answer
+export const answerable = (d: Decision) => !d.tracker && !d.answer && !d.answerIn

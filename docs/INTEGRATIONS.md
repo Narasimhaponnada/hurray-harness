@@ -111,6 +111,21 @@ Add the hook to `~/.claude/settings.json` (or a project's `.claude/settings.json
 - A question with several parts is answered once every part has a choice. Multi-select questions take one option from the dashboard; answer in the terminal to pick several.
 - Only the question, its header and the options' labels and descriptions reach the hub. Nothing else from the session is stored.
 
+### Questions asked in plain chat text
+
+Agents often end a reply with a question in plain text ("Should I merge it?") rather than the question dialog. Two more hooks put those on the Decisions tab too, under **Asked in chat**, with the recommendation the reply makes and the session that asked (the team member, read from the worktree tag, and the folder):
+
+```json
+{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "command": "hh hook stop", "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "hh hook prompt", "timeout": 10 }] }]
+  }
+}
+```
+
+These are answered in that session: when you reply there, the question leaves the tab, and the next reply that ends with a question replaces it. Both hooks only post to the local hub and return at once. The question, the sentence with the recommendation and the paragraph before it reach the hub; nothing else from the session does.
+
 ## Decisions from the tracker
 
 The hub raises "needs your decision" items on its own from:

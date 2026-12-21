@@ -66,7 +66,7 @@ export function App() {
   useTick(5000)
   useDecisionNotifications((snap?.live.decisions ?? []).map((d) => d.id + '|' + d.title))
   const decisions = snap?.live.decisions ?? []
-  const answerHere = decisions.filter((d) => !d.tracker).length
+  const answerHere = decisions.filter((d) => !d.tracker).length // dashboard answers and chat questions
   // Land on Decisions while something waits on you there, otherwise on the lanes.
   const [tab, setTab] = useTab(answerHere ? 'decisions' : 'lanes')
 

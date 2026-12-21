@@ -22,7 +22,8 @@ export function Decisions({ items, answered = [] }: { items: Decision[]; answere
   const [error, setError] = useState<Record<string, string>>({})
   const [sending, setSending] = useState<Set<string>>(new Set())
 
-  const here = items.filter((d) => !d.tracker)
+  const here = items.filter((d) => !d.tracker && !d.answerIn)
+  const inChat = items.filter((d) => d.answerIn)
   const onTracker = items.filter((d) => d.tracker)
   const withRec = here.filter((d) => recommendedOption(d))
 
@@ -55,6 +56,22 @@ export function Decisions({ items, answered = [] }: { items: Decision[]; answere
           {here.map((d) => <DecisionCard key={d.id} d={d} busy={sending.has(d.id)} error={error[d.id]} onPick={(c) => void pick(d, c)} />)}
         </div>
       </section>
+
+      {inChat.length > 0 && (
+        <section className="section">
+          <header><h2>Asked in chat ({inChat.length})</h2><span className="hint">an agent ended its reply with a question · answer it in that session; your reply there clears it from here</span></header>
+          <div className="dcards">
+            {inChat.map((d) => (
+              <article className="dcard chat" key={d.id}>
+                <div className="dhead"><b>{d.title}</b><span className="muted">{ago(d.openedAt)} ago</span></div>
+                {d.why && <p className="dwhy">{d.why}</p>}
+                {d.recommendation && <div className="drec"><span className="drec-k">Recommended</span><span>{d.recommendation}</span></div>}
+                <div className="dwhere">Answer in <b>{d.answerIn}</b>{d.ticket ? <> · ticket #{d.ticket}</> : null}</div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       {onTracker.length > 0 && (
         <section className="section">

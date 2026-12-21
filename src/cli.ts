@@ -72,6 +72,9 @@ Usage
       Claude Code PreToolUse hook on AskUserQuestion: puts the agent's question on the Decisions tab,
       with its recommended option, and answers Claude with the choice made there. Waits HH_ASK_WAIT
       seconds (default 300, 0 = off); with no answer or no hub, the terminal asks as usual.
+  hh hook stop | hh hook prompt [--port ${DEFAULT_PORT}]
+      Claude Code Stop and UserPromptSubmit hooks: a reply that ends with a question in plain text shows
+      on the Decisions tab with its recommendation, to answer in that session; your reply there closes it.
 
 Docs: docs/EVENTS.md (the event contract), docs/INTEGRATIONS.md (Claude Code, Cursor, any harness).
 `
@@ -339,6 +342,12 @@ async function main(argv: string[]): Promise<number> {
     // Blocks on purpose, up to HH_ASK_WAIT seconds, so the person can answer from the dashboard.
     const { runAskHook } = await import('./askhook.js')
     await runAskHook(await readStdin(1000), port, (s) => process.stdout.write(s))
+    return 0
+  }
+
+  if (cmd === 'hook' && (argv[1] === 'stop' || argv[1] === 'prompt')) {
+    const { runChatHook } = await import('./chathook.js')
+    await runChatHook(argv[1], await readStdin(1000), port)
     return 0
   }
 

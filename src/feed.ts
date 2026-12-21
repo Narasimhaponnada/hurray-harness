@@ -23,7 +23,7 @@ const keyOf = (d: Decision) => d.id + (d.tracker ? '' : '|' + d.openedAt)
 const itemOf = (d: Decision, type: FeedItem['type']): FeedItem => {
   const item: FeedItem = {
     type, id: d.id, title: d.title, why: d.why, recommendation: d.recommendation, options: d.options,
-    url: d.url, ticket: d.ticket, repo: d.repo, answerable: !d.tracker, choice: d.answer?.choice, via: d.answer?.via,
+    url: d.url, ticket: d.ticket, repo: d.repo, answerable: !d.tracker && !d.answerIn, choice: d.answer?.choice, via: d.answer?.via,
   }
   for (const k of Object.keys(item) as (keyof FeedItem)[]) if (item[k] === undefined) delete item[k]
   return item

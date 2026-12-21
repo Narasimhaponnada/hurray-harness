@@ -29,6 +29,7 @@ export interface DecisionRef {
   url?: string
   options?: string[] // the choices a person can pick, for example Postgres and SQLite
   choice?: string // on decision.answer: the option picked
+  answerIn?: string // asked in an agent's chat: answered only in that session (named here), not from the hub
 }
 
 export interface HHEvent {

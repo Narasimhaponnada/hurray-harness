@@ -130,6 +130,7 @@ export class Hub {
     const d = this.builder.decision(id)
     if (!d) return { ok: false, error: 'no open decision with that id' }
     if (d.answer) return { ok: false, error: 'already decided: ' + d.answer.choice }
+    if (d.answerIn) return { ok: false, error: 'asked in a chat: answer it in ' + d.answerIn }
     const picked = d.options?.length ? d.options.find((o) => o.toLowerCase() === choice.trim().toLowerCase()) : choice.trim().slice(0, 80)
     if (!picked) return { ok: false, error: 'choose one of: ' + d.options!.join(', ') }
     this.ingest({ v: 1, ts: new Date().toISOString(), kind: 'decision.answer', source: via, repo: d.repo, ticket: d.ticket, decision: { id, title: d.title, choice: picked } })
