@@ -1,4 +1,5 @@
 import type { Decision, Snapshot } from './shared/types.js'
+import { recommendedOption } from './shared/recommend.js'
 
 // One line per change in what waits on a person, for hh decisions --follow. A Claude Code session
 // watches this stream (the decision-watcher skill) and asks you in the Claude app on your phone.
@@ -9,7 +10,9 @@ export interface FeedItem {
   title: string
   why?: string
   recommendation?: string
+  recommendedOption?: string // the option the recommendation names, exactly as listed in options
   options?: string[]
+  answerIn?: string // asked in a Claude Code chat: answered only in that session
   url?: string
   ticket?: number
   repo?: string
@@ -22,7 +25,7 @@ const keyOf = (d: Decision) => d.id + (d.tracker ? '' : '|' + d.openedAt)
 
 const itemOf = (d: Decision, type: FeedItem['type']): FeedItem => {
   const item: FeedItem = {
-    type, id: d.id, title: d.title, why: d.why, recommendation: d.recommendation, options: d.options,
+    type, id: d.id, title: d.title, why: d.why, recommendation: d.recommendation, recommendedOption: recommendedOption(d), options: d.options, answerIn: d.answerIn,
     url: d.url, ticket: d.ticket, repo: d.repo, answerable: !d.tracker && !d.answerIn, choice: d.answer?.choice, via: d.answer?.via,
   }
   for (const k of Object.keys(item) as (keyof FeedItem)[]) if (item[k] === undefined) delete item[k]

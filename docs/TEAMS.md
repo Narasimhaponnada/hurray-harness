@@ -21,6 +21,8 @@ harness ──hh ask --wait──▶ hub ──card──▶ Teams Workflows web
 4. Opening the link shows a confirm page; it decides nothing, so a link preview cannot answer for you. Tapping **Confirm** records the choice.
 5. `hh ask --wait` prints the choice and exits 0, and the harness branches on it. A short "Decided" card follows in Teams.
 
+Questions agents ask in Claude Code reach Teams the same way: a question from the question dialog (the `hh hook ask` hook) gets a card with its recommended option first, and tapping it answers the agent; a question asked in plain chat text (the `hh hook stop` hook) gets a card showing the recommendation and which session to answer in, with no answer buttons, and asking the same question again sends no second card. See [INTEGRATIONS.md](INTEGRATIONS.md#questions-from-claude-code-agents-on-the-decisions-tab).
+
 The first answer wins: you can answer from Teams, the dashboard or the terminal (`hh answer`), and any later tap only shows what was decided.
 
 ## Why links and not buttons inside the card

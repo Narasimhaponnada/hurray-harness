@@ -16,5 +16,15 @@ export function recommendedOption(d: Pick<Decision, 'options' | 'recommendation'
   })
 }
 
+// A question that repeats a decision already open on the hub: the decision watcher (or any relay)
+// asking the person about it. Mirroring it back would open the same decision twice, in a loop.
+export function isRelay(text: string, openTitles: string[]): boolean {
+  const t = text.trim().toLowerCase()
+  return openTitles.some((title) => {
+    const o = title.trim().toLowerCase()
+    return o.length >= 12 ? t.includes(o) : t === o
+  })
+}
+
 // Can a person answer this here (dashboard, terminal, phone), or only on the tracker?
 export const answerable = (d: Decision) => !d.tracker && !d.answer && !d.answerIn

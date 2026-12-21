@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,"
 main{max-width:520px;margin:0 auto;padding:28px 16px}
 .k{font-size:13px;font-weight:600;color:var(--warn);text-transform:uppercase;letter-spacing:.04em}
 h1{font-size:22px;line-height:1.3;margin:6px 0 10px}
-p{margin:8px 0;color:var(--mute)}
+p{margin:8px 0;color:var(--mute);white-space:pre-line}
 .choice{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:18px 0;font-size:18px}
 button{width:100%;font:inherit;font-weight:600;padding:14px;border:0;border-radius:10px;background:var(--go);color:#fff;cursor:pointer}
 .ok{color:var(--go)}

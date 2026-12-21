@@ -183,7 +183,7 @@ export const register: Register = (on) => {
     return (
       <Box flexDirection="row" gap={1}>
         <Text color="warning" weight="medium">Needs you ({s.decisions.length})</Text>
-        <Text color="warning">{first.title}{first.why ? ' · ' + first.why : ''}</Text>
+        <Text color="warning">{first.title}{first.recommendation ? ' · Recommended: ' + first.recommendation : first.why ? ' · ' + String(first.why).split('\n')[0] : ''}{first.answerIn ? ' · answer in ' + first.answerIn : ''}</Text>
         <Button key="lanes" label="Lanes" onPress={() => void $.ui.open({ id: PANE, title: 'Agent lanes' })} />
         <Button key="hide" label="Hide" onPress={() => update($, bandHidden, () => true)} />
       </Box>

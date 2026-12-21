@@ -6,6 +6,8 @@
 // Both hooks only post to the local hub and return at once: they never block the agent.
 
 import { closeSync, openSync, readSync, statSync } from 'node:fs'
+import { openTitles } from './askhook.js'
+import { isRelay } from './shared/recommend.js'
 import { memberLabel, memberOf } from './shared/team.js'
 
 type Json = Record<string, any>
@@ -114,7 +116,14 @@ export async function runChatHook(kind: 'stop' | 'prompt', text: string, port: n
   const reply = kind === 'stop'
     ? (typeof hook.last_assistant_message === 'string' ? hook.last_assistant_message : typeof hook.transcript_path === 'string' ? lastReply(hook.transcript_path) : undefined)
     : undefined
-  const events = kind === 'stop' ? stopEvents(hook, reply) : promptEvents(hook)
+  let events = kind === 'stop' ? stopEvents(hook, reply) : promptEvents(hook)
+  if (!events.length) return
+  // A reply that repeats an open decision is the decision watcher relaying it: do not open it again.
+  if (reply && events[0]!.kind === 'decision.open') {
+    const titles = await openTitles(`http://127.0.0.1:${port}`, events[0]!.decision.id)
+    if (!titles) return
+    if (isRelay(reply, titles)) events = []
+  }
   if (!events.length) return
   try {
     await fetch(`http://127.0.0.1:${port}/api/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(events), signal: AbortSignal.timeout(800) })

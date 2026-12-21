@@ -49,7 +49,7 @@ describe('the Teams card', () => {
     const content = card.attachments[0]!.content
     expect(card.attachments[0]!.contentType).toBe('application/vnd.microsoft.card.adaptive')
     expect(content.body[1]!.text).toBe('Pick the database')
-    expect(content.actions.map((a) => a.title)).toEqual(['Postgres (recommended)', 'SQLite'])
+    expect(content.actions.map((a) => a.title)).toEqual(['Accept: Postgres (recommended)', 'SQLite'])
     expect(content.actions[0]!.style).toBe('positive')
     expect(content.actions[1]!.url).toMatch(/^https:\/\/hh\.example\.com\/d\/[\w-]+\.[\w-]+$/)
   })

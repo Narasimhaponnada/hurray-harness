@@ -1,3 +1,5 @@
+import { isRelay } from './shared/recommend.js'
+
 // hh hook ask: a Claude Code PreToolUse hook on AskUserQuestion. Each question an agent asks becomes a
 // decision in the hub, with the option the agent marked "(Recommended)" as its recommendation, so the
 // person can answer from the dashboard's Decisions tab, Teams or their phone. The answer goes back to
@@ -83,14 +85,29 @@ export function askWaitSeconds(env: NodeJS.ProcessEnv = process.env): number {
   return Number.isFinite(n) && n >= 0 ? Math.min(n, 3000) : 300
 }
 
+// The titles of the decisions open on the hub, or undefined when no hub answers.
+export async function openTitles(base: string, except?: string): Promise<string[] | undefined> {
+  try {
+    const r = await fetch(base + '/api/state', { signal: AbortSignal.timeout(1500) })
+    const s = (await r.json()) as { live?: { decisions?: { id: string; title: string }[] } }
+    return (s.live?.decisions ?? []).filter((d) => d.id !== except).map((d) => d.title)
+  } catch {
+    return undefined
+  }
+}
+
 export async function runAskHook(text: string, port: number, out: (s: string) => void): Promise<void> {
   const wait = askWaitSeconds()
   if (!wait) return
   let hook: Json
   try { hook = JSON.parse(text) as Json } catch { return }
-  const mirrored = mirrorQuestions(hook)
-  if (!mirrored.length) return
   const base = `http://127.0.0.1:${port}`
+  // A question that repeats an open decision is a relay (the decision watcher asking on the phone):
+  // leave it to the terminal, or the decision would come back as a new one.
+  const titles = await openTitles(base)
+  if (!titles) return // no hub: the terminal asks
+  const mirrored = mirrorQuestions(hook).filter((m) => !isRelay(m.question, titles))
+  if (!mirrored.length) return
   const post = (path: string, body: unknown) =>
     fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(2000) })
   try {

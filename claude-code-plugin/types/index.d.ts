@@ -37,7 +37,7 @@ export type GitHubNow = { summary: string; rows: GhRow[]; more: number; bugsNotS
 export type PaneView = 'now' | 'flow'
 export type ViewState = { pinned: PaneView | null; start: number }
 
-export type DecisionRow = { id: string; title: string; why?: string; url?: string }
+export type DecisionRow = { id: string; title: string; why?: string; url?: string; recommendation?: string; answerIn?: string }
 
 export type Summary = {
   ok: boolean

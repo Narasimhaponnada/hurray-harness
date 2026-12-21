@@ -153,7 +153,7 @@ export function summarize(state: Json, url: string, now: number): Summary {
     done: Object.entries(board).reduce((n, [k, v]) => n + (stageOf(k) === 'done' ? Number(v) : 0), 0),
     total,
     busy: rows.filter((r) => r.current && r.steps?.[r.current]?.status === 'running').length,
-    decisions: (live.decisions ?? []).slice(0, 10).map((d: Json) => ({ id: String(d.id), title: String(d.title ?? ''), why: d.why, url: d.url })),
+    decisions: (live.decisions ?? []).slice(0, 10).map((d: Json) => ({ id: String(d.id), title: String(d.title ?? ''), why: d.why, url: d.url, recommendation: d.recommendation, answerIn: d.answerIn })),
     build: rows.filter((r) => r.kind !== 'qa').map((r) => lane(r, BUILD_STEPS)),
     test: rows.filter((r) => r.kind === 'qa').map((r) => lane(r, TEST_STEPS)),
     worktrees,

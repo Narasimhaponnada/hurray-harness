@@ -2,6 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Decision } from '../shared/types.js'
+import { recommendedOption } from '../shared/recommend.js'
 import type { EventStore } from './store.js'
 
 // Microsoft Teams alerts for decisions. The hub posts an Adaptive Card to a Teams Workflows webhook
@@ -78,12 +79,16 @@ export function decisionCard(d: Decision, links: { option: string; url: string }
     d.ticket != null ? { title: 'Ticket', value: '#' + d.ticket } : null,
     d.repo ? { title: 'Repo', value: d.repo } : null,
     d.recommendation ? { title: 'Recommended', value: d.recommendation } : null,
+    d.answerIn ? { title: 'Answer in', value: d.answerIn } : null,
   ].filter(Boolean)
-  const actions: Card[] = links.map((l) => ({
+  // The recommended option first, marked; the same match the dashboard uses.
+  const rec = recommendedOption(d)
+  const ordered = rec ? [...links.filter((l) => l.option === rec), ...links.filter((l) => l.option !== rec)] : links
+  const actions: Card[] = ordered.map((l) => ({
     type: 'Action.OpenUrl',
-    title: l.option + (d.recommendation && d.recommendation.toLowerCase() === l.option.toLowerCase() ? ' (recommended)' : ''),
+    title: l.option === rec ? 'Accept: ' + l.option + ' (recommended)' : l.option,
     url: l.url,
-    ...(d.recommendation && d.recommendation.toLowerCase() === l.option.toLowerCase() ? { style: 'positive' } : {}),
+    ...(l.option === rec ? { style: 'positive' } : {}),
   }))
   if (d.url) actions.push({ type: 'Action.OpenUrl', title: 'Open details', url: d.url })
   return wrap({
@@ -94,7 +99,8 @@ export function decisionCard(d: Decision, links: { option: string; url: string }
     body: [
       text('Needs your decision', { size: 'Small', weight: 'Bolder', color: 'Warning' }),
       text(d.title, { size: 'Large', weight: 'Bolder' }),
-      ...(d.why ? [text(d.why, { isSubtle: true })] : []),
+      // Teams joins single line breaks; a blank line between them keeps each line.
+      ...(d.why ? [text(d.why.replace(/\n+/g, '\n\n'), { isSubtle: true })] : []),
       ...(facts.length ? [{ type: 'FactSet', facts }] : []),
       ...(note ? [text(note, { size: 'Small', isSubtle: true })] : []),
     ],
@@ -151,9 +157,13 @@ export class TeamsNotifier {
         if (this.store.get(key)) continue
         this.store.set(key, Date.now())
         const links = this.links(d)
-        const note = d.options?.length && !links.length
-          ? `Options: ${d.options.join(' / ')}. Answer on the dashboard or with: hh answer ${d.id} "<option>"`
-          : undefined
+        const note = d.answerIn
+          ? 'Asked in a Claude Code chat: answer it in that session. Your reply there clears it.'
+          : d.options?.length && !links.length
+            ? `Options: ${d.options.join(' / ')}. Answer on the dashboard or with: hh answer ${d.id} "<option>"`
+            : !d.options?.length && !d.tracker
+              ? `Answer on the dashboard or with: hh answer ${d.id} "<your answer>"`
+              : undefined
         await this.send(decisionCard(d, links, note))
       }
       for (const d of answered) {

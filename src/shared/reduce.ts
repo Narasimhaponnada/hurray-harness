@@ -209,7 +209,11 @@ export class LiveBuilder {
   private decisionOpen(e: HHEvent) {
     if (!e.decision?.id) return
     const { choice: _, ...ref } = e.decision
-    this.decisions.set(e.decision.id, { ...ref, openedAt: e.ts, source: e.source, repo: e.repo, ticket: e.ticket })
+    // Asked again with the same question (a chat question repeated, a harness re-sending): it keeps its
+    // time, so notifiers do not alert twice and the dashboard does not reset its age.
+    const was = this.decisions.get(e.decision.id)
+    const openedAt = was && was.title === ref.title ? was.openedAt : e.ts
+    this.decisions.set(e.decision.id, { ...ref, openedAt, source: e.source, repo: e.repo, ticket: e.ticket })
     this.answered.delete(e.decision.id) // asked again: the earlier answer no longer stands
   }
 

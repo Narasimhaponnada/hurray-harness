@@ -20,7 +20,7 @@ describe('hh decisions --follow', () => {
     expect(feed.next(h.snapshot())).toEqual([])
     h.ingest(ask('db', ['Postgres', 'SQLite']))
     const opened = feed.next(h.snapshot())
-    expect(opened).toEqual([{ type: 'open', id: 'db', title: 'Pick db', recommendation: 'Postgres', options: ['Postgres', 'SQLite'], answerable: true }])
+    expect(opened).toEqual([{ type: 'open', id: 'db', title: 'Pick db', recommendation: 'Postgres', recommendedOption: 'Postgres', options: ['Postgres', 'SQLite'], answerable: true }])
     expect(feed.next(h.snapshot())).toEqual([])
 
     h.answer('db', 'sqlite', 'dashboard')
