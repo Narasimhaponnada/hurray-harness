@@ -34,7 +34,7 @@ Use whichever fits how you work. All three read the same local hub, so they alwa
 
 | Where | Start it | Best for |
 |---|---|---|
-| **Browser** | `hh start`, then open http://127.0.0.1:7311 | The full picture on a second screen, one tab per view: Decisions, Lanes, Tracker, Worktrees, Agents and activity |
+| **Browser** | `hh start`, then open http://127.0.0.1:7311 | The full picture on a second screen, one tab per view: Decisions, Lanes, Worktrees, Tracker, Agents and activity |
 | **Any terminal** | `hh watch` | A small, always-live panel in Cursor, VS Code, iTerm or tmux |
 | **Claude Code** | `/plugin install hurray-harness --marketplace Narasimhaponnada/hurray-harness` | Lanes beside the chat, a band when something needs you, a status line |
 

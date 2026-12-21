@@ -45,7 +45,7 @@ function useTick(ms: number) {
 }
 
 type Tab = 'decisions' | 'lanes' | 'tracker' | 'worktrees' | 'agents' | 'phases'
-const TAB_LABEL: Record<Tab, string> = { decisions: 'Decisions', lanes: 'Lanes', tracker: 'Tracker', worktrees: 'Worktrees', agents: 'Agents and activity', phases: 'Phases' }
+const TAB_LABEL: Record<Tab, string> = { decisions: 'Decisions', lanes: 'Lanes', worktrees: 'Worktrees', tracker: 'Tracker', agents: 'Agents and activity', phases: 'Phases' }
 
 // The open tab lives in the URL hash, so a reload or a shared link opens the same tab.
 function useTab(fallback: Tab): [Tab, (t: Tab) => void] {
@@ -86,8 +86,8 @@ export function App() {
   const tabs: { id: Tab; count?: number; alert?: boolean }[] = [
     { id: 'decisions', count: decisions.length, alert: answerHere > 0 },
     { id: 'lanes', count: snap.live.rows.filter((r) => !r.finished).length },
-    { id: 'tracker', count: tracker ? tracker.items.filter((i) => i.state === 'open' && i.type !== 'Epic').length : undefined },
     { id: 'worktrees', count: snap.git.reduce((n, g) => n + g.worktrees.length, 0) },
+    { id: 'tracker', count: tracker ? tracker.items.filter((i) => i.state === 'open' && i.type !== 'Epic').length : undefined },
     { id: 'agents', count: busy },
     ...(showPhases ? [{ id: 'phases' as Tab }] : []),
   ]
