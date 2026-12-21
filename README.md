@@ -34,7 +34,7 @@ Use whichever fits how you work. All three read the same local hub, so they alwa
 
 | Where | Start it | Best for |
 |---|---|---|
-| **Browser** | `hh start`, then open http://127.0.0.1:7311 | The full picture on a second screen |
+| **Browser** | `hh start`, then open http://127.0.0.1:7311 | The full picture on a second screen, one tab per view: Decisions, Lanes, Tracker, Worktrees, Agents and activity |
 | **Any terminal** | `hh watch` | A small, always-live panel in Cursor, VS Code, iTerm or tmux |
 | **Claude Code** | `/plugin install hurray-harness --marketplace Narasimhaponnada/hurray-harness` | Lanes beside the chat, a band when something needs you, a status line |
 
@@ -166,6 +166,8 @@ choice=$(hh ask "Pick the database" --option Postgres --option SQLite --recommen
 **Through Microsoft Teams.** A card with one button per option, for people who don't use Claude Code. Each button is a signed link that expires, and opening it only shows a confirm page. Guide: [docs/TEAMS.md](docs/TEAMS.md).
 
 ![The card in Teams, the confirm page, and the recorded answer](docs/teams-phone.png)
+
+**Questions agents ask in Claude Code.** With the `hh hook ask` hook on, an agent's `AskUserQuestion` lands on the dashboard's Decisions tab with its recommended option first, and your pick goes straight back to the agent. Setup: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md#questions-from-claude-code-agents-on-the-decisions-tab).
 
 Either way, the first answer wins: from your phone, the dashboard, or `hh answer`.
 
